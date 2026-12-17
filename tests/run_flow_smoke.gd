@@ -99,6 +99,16 @@ func _test_main_advances_room() -> void:
 	if first_room == null:
 		main.queue_free()
 		return
+	var room_item := first_room as Node2D
+	var player_item := main.get_node_or_null("Player") as Node2D
+	_check(
+		room_item != null and player_item != null and room_item.z_index < player_item.z_index,
+		"房间地面绘制在玩家下层（角色不会被场地圆遮挡）",
+		"room z=%d player z=%d" % [
+			room_item.z_index if room_item != null else 999,
+			player_item.z_index if player_item != null else 999,
+		]
+	)
 
 	_kill_all(first_room)
 	await get_tree().create_timer(1.4).timeout

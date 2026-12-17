@@ -5,6 +5,7 @@
 [ext_resource type="Resource" path="res://src/data/resources/enemy_huangjin.tres" id="3_enemy_stats"]
 
 [node name="Room" type="Node2D"]
+z_index = -1
 script = ExtResource("1_room")
 enemy_scene = ExtResource("2_enemy_scene")
 enemy_stats = ExtResource("3_enemy_stats")
