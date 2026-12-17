@@ -1,0 +1,13 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/world/room.gd" id="1_room"]
+[ext_resource type="PackedScene" path="res://src/actors/enemy/enemy.tscn" id="2_enemy_scene"]
+[ext_resource type="Resource" path="res://src/data/resources/enemy_huangjin.tres" id="3_enemy_stats"]
+
+[node name="Room" type="Node2D"]
+script = ExtResource("1_room")
+enemy_scene = ExtResource("2_enemy_scene")
+enemy_stats = ExtResource("3_enemy_stats")
+enemy_count = 4
+arena_radius = 360.0
+spawn_min_radius = 200.0

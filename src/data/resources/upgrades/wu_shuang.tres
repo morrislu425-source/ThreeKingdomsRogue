@@ -1,0 +1,24 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_damage"]
+script = ExtResource("2_effect")
+stat = &"attack_damage"
+mode = 1
+value = 0.45
+
+[sub_resource type="Resource" id="Effect_interval"]
+script = ExtResource("2_effect")
+stat = &"attack_cooldown"
+mode = 1
+value = -0.15
+
+[resource]
+script = ExtResource("1_def")
+id = &"wu_shuang"
+display_name = "无双"
+flavor = "长坂坡前，一人一枪。"
+rarity = 2
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_damage"), SubResource("Effect_interval")])

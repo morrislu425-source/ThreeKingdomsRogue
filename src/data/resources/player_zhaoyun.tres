@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="PlayerStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://src/data/player_stats.gd" id="1_player_stats"]
+
+[resource]
+script = ExtResource("1_player_stats")
+display_name = "赵云"
+max_hp = 100.0
+move_speed = 235.0
+attack_damage = 18.0
+attack_cooldown = 0.32
+attack_reach = 52.0
+knockback = 260.0
+dash_speed = 640.0
+dash_duration = 0.14
+dash_cooldown = 0.8
+invuln_after_hit = 0.7
+body_color = Color(0.36, 0.62, 1, 1)
