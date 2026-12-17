@@ -11,6 +11,7 @@ const FONT_CANDIDATES := [
 ]
 
 var _font: Font = null
+var _root: Control = null
 var _room_label: Label
 var _hp_fill: ColorRect
 var _hp_label: Label
@@ -18,9 +19,18 @@ var _enemy_label: Label
 var _seed_label: Label
 var _upgrade_label: Label
 var _banner: Label
+var _tracked_player: Player = null
+var _skill_slots: Array[Dictionary] = []
 
 const HP_BAR_WIDTH := 260.0
 const HP_BAR_Y := 46.0
+const SKILL_BAR_X := 24.0
+const SKILL_BAR_Y := 648.0
+const SKILL_SLOT_WIDTH := 232.0
+const SKILL_SLOT_HEIGHT := 52.0
+const SKILL_SLOT_GAP := 12.0
+## 技能槽的键位提示（仅界面展示，实际输入走 InputService 语义动作）。
+const SKILL_KEY_LABELS := ["Q", "E"]
 
 
 func _ready() -> void:
@@ -30,6 +40,7 @@ func _ready() -> void:
 	root.set_anchors_preset(Control.PRESET_FULL_RECT)
 	root.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(root)
+	_root = root
 
 	var hp_bg := ColorRect.new()
 	hp_bg.color = Color(0.10, 0.11, 0.14, 0.85)
@@ -107,6 +118,91 @@ func set_upgrades(names: Array[String]) -> void:
 		_upgrade_label.text = "词条 0"
 		return
 	_upgrade_label.text = "词条 %d · %s" % [names.size(), " / ".join(PackedStringArray(names))]
+
+
+## 绑定玩家的主动技能槽，按技能数量在左下角生成冷却条。
+func bind_skills(player: Player) -> void:
+	_tracked_player = player
+	for entry in _skill_slots:
+		var slot_node: Control = entry.get("root")
+		if slot_node != null and is_instance_valid(slot_node):
+			slot_node.queue_free()
+	_skill_slots.clear()
+	if player == null:
+		return
+	var defs := player.get_skills()
+	for i in range(defs.size()):
+		var def := defs[i]
+		if def == null or not def.is_valid():
+			continue
+		_build_skill_slot(i, def)
+	_refresh_skill_slots()
+
+
+func _build_skill_slot(index: int, def: SkillDef) -> void:
+	var slot := Control.new()
+	slot.name = "Skill%d" % index
+	slot.position = Vector2(SKILL_BAR_X + index * (SKILL_SLOT_WIDTH + SKILL_SLOT_GAP), SKILL_BAR_Y)
+	slot.size = Vector2(SKILL_SLOT_WIDTH, SKILL_SLOT_HEIGHT)
+	slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_root.add_child(slot)
+
+	var bg := ColorRect.new()
+	bg.name = "Bg"
+	bg.color = Color(0.09, 0.10, 0.13, 0.88)
+	bg.size = Vector2(SKILL_SLOT_WIDTH, SKILL_SLOT_HEIGHT)
+	bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(bg)
+
+	var fill := ColorRect.new()
+	fill.name = "Fill"
+	fill.color = Color(def.color.r, def.color.g, def.color.b, 0.34)
+	fill.size = Vector2(0.0, SKILL_SLOT_HEIGHT)
+	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	slot.add_child(fill)
+
+	var label := _make_label(slot, Vector2(10, 0), 17, Color(1.0, 0.96, 0.86))
+	label.name = "Label"
+	label.size = Vector2(SKILL_SLOT_WIDTH - 20.0, SKILL_SLOT_HEIGHT)
+	label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	_skill_slots.append({"slot": index, "def": def, "fill": fill, "label": label, "root": slot})
+
+
+func _refresh_skill_slots() -> void:
+	if _tracked_player == null or not is_instance_valid(_tracked_player):
+		return
+	for entry in _skill_slots:
+		_refresh_skill_slot(entry)
+
+
+func _refresh_skill_slot(entry: Dictionary) -> void:
+	var slot: int = entry["slot"]
+	var def: SkillDef = entry["def"]
+	var fill: ColorRect = entry["fill"]
+	var label: Label = entry["label"]
+	var cd := _tracked_player.get_skill_cooldown(slot)
+	var ratio := _tracked_player.get_skill_cooldown_ratio(slot)
+	fill.size = Vector2(SKILL_SLOT_WIDTH * ratio, SKILL_SLOT_HEIGHT)
+	var key_hint := String(SKILL_KEY_LABELS[slot]) if slot < SKILL_KEY_LABELS.size() else str(slot + 1)
+	if cd <= 0.0:
+		label.text = "[%s] %s · 就绪" % [key_hint, def.display_name]
+		label.modulate = Color(1, 1, 1, 1)
+	else:
+		label.text = "[%s] %s · %.1f 秒" % [key_hint, def.display_name, cd]
+		label.modulate = Color(0.72, 0.76, 0.84, 1.0)
+
+
+## 当前技能槽状态文本（调试与自动化测试读取）。
+func get_skill_status_text(slot: int) -> String:
+	for entry in _skill_slots:
+		if int(entry["slot"]) == slot:
+			return (entry["label"] as Label).text
+	return ""
+
+
+func _process(_delta: float) -> void:
+	_refresh_skill_slots()
 
 
 func show_banner(text_value: String) -> void:

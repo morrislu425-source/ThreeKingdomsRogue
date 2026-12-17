@@ -63,6 +63,7 @@ func _start_run(seed_value: int) -> void:
 		_player.died.connect(_on_player_died)
 	add_child(_player)
 	_player.global_position = Vector2.ZERO
+	_hud.bind_skills(_player)
 
 	_enter_room(0)
 

@@ -58,6 +58,7 @@
 & $env:GODOT_BIN --headless --path . res://tests/combat_smoke.tscn
 & $env:GODOT_BIN --headless --path . res://tests/run_flow_smoke.tscn
 & $env:GODOT_BIN --headless --path . res://tests/upgrade_smoke.tscn
+& $env:GODOT_BIN --headless --path . res://tests/skill_smoke.tscn
 ```
 
 新增脚本类后需先让编辑器注册全局类（否则 `class_name` 解析失败）：

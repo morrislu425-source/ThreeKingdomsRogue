@@ -42,3 +42,28 @@ static func apply_damage(
 		other.call("take_damage", damage, direction, force)
 		applied += 1
 	return applied
+
+
+## 与 apply_damage 相同，但击退方向按「origin → 目标」逐个计算，用于以自身为中心的范围技能。
+static func apply_damage_radial(
+	hits: Array,
+	damage: float,
+	origin: Vector2,
+	force: float,
+	ignore: Object = null
+) -> int:
+	var applied := 0
+	for hit in hits:
+		var other = hit.get("collider")
+		if other == null or other == ignore:
+			continue
+		if not other.has_method("take_damage"):
+			continue
+		var dir := Vector2.ZERO
+		if other is Node2D:
+			var offset: Vector2 = other.global_position - origin
+			if offset.length() > 0.001:
+				dir = offset.normalized()
+		other.call("take_damage", damage, dir, force)
+		applied += 1
+	return applied
