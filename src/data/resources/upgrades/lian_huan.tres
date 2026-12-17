@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_skill_damage"]
+script = ExtResource("2_effect")
+stat = &"skill_damage_multiplier"
+mode = 1
+value = 0.3
+
+[resource]
+script = ExtResource("1_def")
+id = &"lian_huan"
+display_name = "连环"
+flavor = "技出连环，一气呵成。"
+rarity = 1
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_skill_damage")])

@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="UpgradePool" load_steps=16 format=3]
+[gd_resource type="Resource" script_class="UpgradePool" load_steps=20 format=3]
 
 [ext_resource type="Script" path="res://src/data/upgrade_pool.gd" id="1_pool"]
 [ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="2_def"]
@@ -15,7 +15,11 @@
 [ext_resource type="Resource" path="res://src/data/resources/upgrades/long_teng.tres" id="13_long_teng"]
 [ext_resource type="Resource" path="res://src/data/resources/upgrades/wu_shuang.tres" id="14_wu_shuang"]
 [ext_resource type="Resource" path="res://src/data/resources/upgrades/jin_gang.tres" id="15_jin_gang"]
+[ext_resource type="Resource" path="res://src/data/resources/upgrades/zhan_yi.tres" id="16_zhan_yi"]
+[ext_resource type="Resource" path="res://src/data/resources/upgrades/ju_qi.tres" id="17_ju_qi"]
+[ext_resource type="Resource" path="res://src/data/resources/upgrades/lian_huan.tres" id="18_lian_huan"]
+[ext_resource type="Resource" path="res://src/data/resources/upgrades/tian_wei.tres" id="19_tian_wei"]
 
 [resource]
 script = ExtResource("1_pool")
-upgrades = Array[ExtResource("2_def")]([ExtResource("3_po_jun"), ExtResource("4_ji_feng"), ExtResource("5_lian_ji"), ExtResource("6_tie_bi"), ExtResource("7_chang_qu"), ExtResource("8_heng_sao"), ExtResource("9_yan_yue"), ExtResource("10_hu_wei"), ExtResource("11_tie_gu"), ExtResource("12_xun_ying"), ExtResource("13_long_teng"), ExtResource("14_wu_shuang"), ExtResource("15_jin_gang")])
+upgrades = Array[ExtResource("2_def")]([ExtResource("3_po_jun"), ExtResource("4_ji_feng"), ExtResource("5_lian_ji"), ExtResource("6_tie_bi"), ExtResource("7_chang_qu"), ExtResource("8_heng_sao"), ExtResource("9_yan_yue"), ExtResource("10_hu_wei"), ExtResource("11_tie_gu"), ExtResource("12_xun_ying"), ExtResource("13_long_teng"), ExtResource("14_wu_shuang"), ExtResource("15_jin_gang"), ExtResource("16_zhan_yi"), ExtResource("17_ju_qi"), ExtResource("18_lian_huan"), ExtResource("19_tian_wei")])

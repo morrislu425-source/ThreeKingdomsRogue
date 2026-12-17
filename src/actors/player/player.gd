@@ -135,9 +135,9 @@ func _try_skill(slot: int) -> bool:
 		return false
 	if slot >= _skill_cds.size() or _skill_cds[slot] > 0.0:
 		return false
-	_skill_cds[slot] = def.cooldown
+	_skill_cds[slot] = def.cooldown * stats.skill_cooldown_multiplier
 	var center := def.effect_center(global_position, _facing)
-	var damage := stats.attack_damage * def.damage_scale
+	var damage := stats.attack_damage * def.damage_scale * stats.skill_damage_multiplier
 	var hits := CombatQuery.hit_circle(
 		get_world_2d().direct_space_state, center, def.radius, LAYER_ENEMY
 	)
@@ -169,7 +169,11 @@ func get_skill_cooldown_ratio(slot: int) -> float:
 	var def := skills[slot]
 	if def == null or def.cooldown <= 0.0:
 		return 0.0
-	return clampf(_skill_cds[slot] / def.cooldown, 0.0, 1.0)
+	var multiplier := stats.skill_cooldown_multiplier if stats != null else 1.0
+	var full_cd := def.cooldown * multiplier
+	if full_cd <= 0.0:
+		return 0.0
+	return clampf(_skill_cds[slot] / full_cd, 0.0, 1.0)
 
 
 func is_skill_ready(slot: int) -> bool:

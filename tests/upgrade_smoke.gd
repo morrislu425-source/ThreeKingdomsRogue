@@ -22,6 +22,9 @@ func _ready() -> void:
 	_test_applier_multi_effect()
 	_test_applier_keeps_base_intact()
 	_test_applier_clamps()
+	_test_skill_upgrade_applier()
+	_test_skill_cooldown_clamps()
+	_test_multiplier_requires_percent()
 	await _test_player_apply()
 	await _test_layout_inside_viewport()
 	await _test_main_offers_upgrade()
@@ -209,6 +212,90 @@ func _test_applier_clamps() -> void:
 		"攻击间隔叠加到极限后被钳制",
 		str(current.attack_cooldown if current != null else -1.0)
 	)
+
+
+func _test_skill_upgrade_applier() -> void:
+	var base := _base_stats()
+	var def := _find_def(&"zhan_yi")
+	if base == null or def == null:
+		_check(false, "战意词条与玩家数值可用")
+		return
+	var next := UpgradeApplier.apply(base, def)
+	_check(
+		next != null and is_equal_approx(next.skill_damage_multiplier, 1.2),
+		"技能伤害词条按倍率提升技能伤害",
+		str(next.skill_damage_multiplier if next != null else -1.0)
+	)
+	_check(
+		next != null and is_equal_approx(next.skill_cooldown_multiplier, 1.0),
+		"技能伤害词条不影响技能冷却倍率"
+	)
+
+	var cd_def := _find_def(&"ju_qi")
+	if cd_def == null:
+		_check(false, "聚气词条可用")
+		return
+	var cd_next := UpgradeApplier.apply(base, cd_def)
+	_check(
+		cd_next != null and is_equal_approx(cd_next.skill_cooldown_multiplier, 0.88),
+		"技能冷却词条按比例缩短冷却",
+		str(cd_next.skill_cooldown_multiplier if cd_next != null else -1.0)
+	)
+
+	var epic := _find_def(&"tian_wei")
+	if epic == null:
+		_check(false, "天威词条可用")
+		return
+	var epic_next := UpgradeApplier.apply(base, epic)
+	_check(
+		epic_next != null
+			and is_equal_approx(epic_next.skill_damage_multiplier, 1.6)
+			and is_equal_approx(epic_next.skill_cooldown_multiplier, 0.75),
+		"天威双效果同时生效（技能伤害 +60% / 技能冷却 -25%）",
+		"%s / %s" % [
+			str(epic_next.skill_damage_multiplier if epic_next != null else -1.0),
+			str(epic_next.skill_cooldown_multiplier if epic_next != null else -1.0),
+		]
+	)
+
+
+func _test_skill_cooldown_clamps() -> void:
+	var base := _base_stats()
+	var def := _find_def(&"ju_qi")
+	if base == null or def == null:
+		_check(false, "聚气词条可用")
+		return
+	var current := base
+	for i in range(80):
+		current = UpgradeApplier.apply(current, def)
+	_check(
+		current != null
+			and current.skill_cooldown_multiplier >= UpgradeApplier.MIN_SKILL_COOLDOWN_MULT - 0.0001,
+		"技能冷却倍率叠加到极限后被钳制",
+		str(current.skill_cooldown_multiplier if current != null else -1.0)
+	)
+
+
+func _test_multiplier_requires_percent() -> void:
+	var def := UpgradeDef.new()
+	def.id = &"bad_flat"
+	def.display_name = "非法固定值"
+	var effect := UpgradeEffect.new()
+	effect.stat = &"skill_damage_multiplier"
+	effect.mode = UpgradeEffect.Mode.FLAT
+	effect.value = 0.5
+	def.effects.append(effect)
+	_check(not def.is_valid(), "倍率型技能字段拒绝固定值模式", "FLAT 模式被错误接受")
+
+	var bad_cd := UpgradeDef.new()
+	bad_cd.id = &"bad_cd"
+	bad_cd.display_name = "非法冷却"
+	var cd_effect := UpgradeEffect.new()
+	cd_effect.stat = &"skill_cooldown_multiplier"
+	cd_effect.mode = UpgradeEffect.Mode.PERCENT
+	cd_effect.value = -1.5
+	bad_cd.effects.append(cd_effect)
+	_check(not bad_cd.is_valid(), "技能冷却倍率拒绝压到 0 以下的数值", "value=-1.5 被错误接受")
 
 
 func _test_player_apply() -> void:

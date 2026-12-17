@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="UpgradeDef" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://src/data/upgrade_def.gd" id="1_def"]
+[ext_resource type="Script" path="res://src/data/upgrade_effect.gd" id="2_effect"]
+
+[sub_resource type="Resource" id="Effect_skill_damage"]
+script = ExtResource("2_effect")
+stat = &"skill_damage_multiplier"
+mode = 1
+value = 0.2
+
+[resource]
+script = ExtResource("1_def")
+id = &"zhan_yi"
+display_name = "战意"
+flavor = "一鼓作气，再而衰，三而竭。"
+rarity = 0
+effects = Array[ExtResource("2_effect")]([SubResource("Effect_skill_damage")])

@@ -20,7 +20,12 @@ const STAT_LABELS := {
 	&"dash_speed": "冲刺速度",
 	&"dash_cooldown": "冲刺冷却",
 	&"invuln_after_hit": "受击无敌",
+	&"skill_damage_multiplier": "技能伤害",
+	&"skill_cooldown_multiplier": "技能冷却",
 }
+
+## 语义为「倍率」的字段：只允许百分比模式，且不能把冷却倍率压到 0 或负数。
+const MULTIPLIER_STATS := [&"skill_damage_multiplier", &"skill_cooldown_multiplier"]
 
 const RARITY_NAMES := {
 	Rarity.COMMON: "普通",
@@ -67,6 +72,11 @@ func is_valid() -> bool:
 	for effect in effects:
 		if effect == null or not STAT_LABELS.has(effect.stat):
 			return false
+		if effect.stat in MULTIPLIER_STATS:
+			if effect.mode != UpgradeEffect.Mode.PERCENT:
+				return false
+			if effect.stat == &"skill_cooldown_multiplier" and effect.value <= -1.0:
+				return false
 	return true
 
 

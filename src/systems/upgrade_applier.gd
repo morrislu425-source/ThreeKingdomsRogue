@@ -10,6 +10,9 @@ const MIN_ATTACK_REACH := 20.0
 const MIN_DASH_SPEED := 120.0
 const MIN_DASH_COOLDOWN := 0.1
 const MAX_INVULN := 3.0
+const MIN_SKILL_DAMAGE_MULT := 0.2
+const MIN_SKILL_COOLDOWN_MULT := 0.2
+const MAX_SKILL_COOLDOWN_MULT := 3.0
 
 
 ## 返回升级后的新 PlayerStats。base 为 null 时返回 null。
@@ -58,4 +61,8 @@ static func _clamp_stat(stat: StringName, value: float) -> float:
 			return clampf(value, MIN_DASH_COOLDOWN, 10.0)
 		&"invuln_after_hit":
 			return clampf(value, 0.0, MAX_INVULN)
+		&"skill_damage_multiplier":
+			return maxf(MIN_SKILL_DAMAGE_MULT, value)
+		&"skill_cooldown_multiplier":
+			return clampf(value, MIN_SKILL_COOLDOWN_MULT, MAX_SKILL_COOLDOWN_MULT)
 	return value

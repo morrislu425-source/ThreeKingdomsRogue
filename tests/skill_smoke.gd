@@ -18,6 +18,7 @@ func _ready() -> void:
 	_test_input_actions()
 	_test_input_virtual_consume()
 	await _test_player_skills()
+	await _test_skill_upgrades_affect_cast()
 	await _test_hud_binding()
 	_report()
 
@@ -165,6 +166,62 @@ func _test_player_skills() -> void:
 	player.take_damage(99999.0, Vector2.LEFT, 0.0)
 	_check(not player.is_alive(), "玩家已被击杀（校验死亡状态用）")
 	_check(not player._try_skill(0), "死亡后无法释放技能")
+
+	for child in get_children():
+		if child is Enemy or child is Player:
+			child.queue_free()
+	await get_tree().process_frame
+	await get_tree().physics_frame
+
+
+func _test_skill_upgrades_affect_cast() -> void:
+	var player: Player = PLAYER_SCENE.instantiate()
+	add_child(player)
+	player.global_position = Vector2.ZERO
+	await get_tree().physics_frame
+
+	var defs := player.get_skills()
+	var def_a: SkillDef = defs[0] if not defs.is_empty() else null
+	var dmg_upgrade := load("res://src/data/resources/upgrades/zhan_yi.tres") as UpgradeDef
+	var cd_upgrade := load("res://src/data/resources/upgrades/ju_qi.tres") as UpgradeDef
+	if def_a == null or dmg_upgrade == null or cd_upgrade == null:
+		_check(false, "技能与技能词条资源可用")
+		player.queue_free()
+		return
+
+	var upgraded := UpgradeApplier.apply(player.stats, dmg_upgrade)
+	upgraded = UpgradeApplier.apply(upgraded, cd_upgrade)
+	player.apply_upgraded_stats(upgraded)
+
+	var enemy := _add_enemy(Vector2(60, 0))
+	await get_tree().physics_frame
+	await get_tree().physics_frame
+	var hp_before := enemy.get_hp()
+	var expected_damage := (
+		player.stats.attack_damage * def_a.damage_scale * player.stats.skill_damage_multiplier
+	)
+	var cast_ok: bool = player._try_skill(0)
+	_check(cast_ok, "带技能词条后仍可释放技能")
+	_check(
+		is_equal_approx(enemy.get_hp(), hp_before - expected_damage),
+		"技能伤害词条实际放大技能伤害",
+		"%s -> %s (期望伤害 %s)" % [str(hp_before), str(enemy.get_hp()), str(expected_damage)]
+	)
+	_check(
+		is_equal_approx(
+			player.get_skill_cooldown(0), def_a.cooldown * player.stats.skill_cooldown_multiplier
+		),
+		"技能冷却词条实际缩短冷却时间",
+		"%s vs %s" % [
+			str(player.get_skill_cooldown(0)),
+			str(def_a.cooldown * player.stats.skill_cooldown_multiplier),
+		]
+	)
+	_check(
+		is_equal_approx(player.get_skill_cooldown_ratio(0), 1.0),
+		"HUD 冷却比例按缩短后的冷却计算",
+		str(player.get_skill_cooldown_ratio(0))
+	)
 
 	for child in get_children():
 		if child is Enemy or child is Player:
